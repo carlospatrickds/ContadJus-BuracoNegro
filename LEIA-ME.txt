@@ -1,0 +1,15 @@
+REVISÃO DO BURACO NEGRO - cálculo da RMI e reajustes
+
+Como abrir
+1. Extraia o zip inteiro para uma pasta.
+2. Dê dois cliques em index.html (Chrome, Edge ou Firefox). Não precisa instalar nada.
+
+Os cálculos salvos ficam só neste navegador e neste computador. Limpar os dados
+do navegador apaga os cálculos. Eles não se misturam com os da versão no Claude.
+
+Arquivos
+index.html  telas
+motor.js    regras de cálculo da RMI e dos reajustes
+dados.js    índices, tetos, salários mínimos e reajustes
+pdf.js      gera a memória de cálculo em PDF
+local.js    salvamento e downloads fora do Claude

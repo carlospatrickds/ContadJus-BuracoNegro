@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisão do buraco negro</title>
+<meta name="claude:search" content="Sistema de cálculo previdenciário para benefícios do buraco negro: recalcula a RMI, mostra a evolução da renda devida e da recebida pelos reajustes. A pessoa preenche os dados, cola os salários de contribuição, salva cálculos e baixa a memória. Painel verde-escuro com gráfico e abas. Calculadora de RMI, revisão do art. 144, contadoria.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1c19);--ink:light-dark(#10231f,#e8f3ee);--mute:light-dark(#4d625c,#a3b9b1);--line:light-dark(#cfdcd6,#2a443d);--field:light-dark(#fff,#102824);--soft:light-dark(#eef6e4,#13322b);--deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--act:light-dark(#00463c,#e6f5c8);--onact:light-dark(#fff,#00332b);--bad:light-dark(#b3301c,#ff9482)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:28px}h3{font-size:19px}p{margin:0;max-width:70ch}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--act);background:none;color:var(--act);font-weight:600;cursor:pointer}
+button.p{background:var(--act);color:var(--onact)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.scroll{overflow-x:auto}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--deep);color:#fff;padding-block:18px 0}
+header button,header select{border-color:#7fb0a3;color:#fff;background:transparent}header button.p{background:var(--lime);color:#00332b;border-color:var(--lime)}
+header select{min-height:44px;border:1px solid #7fb0a3;border-radius:6px;padding:0 10px;max-width:280px;flex:1 1 180px}header option{color:#10231f;background:#fff}
+.top{justify-content:space-between}.top>.row{flex:0 1 480px;flex-wrap:nowrap}.top button{flex:none;padding-inline:14px}.top b{font:700 18px "Inter Tight",Inter,sans-serif}
+#achado{font-size:clamp(30px,4.4vw,50px);margin:26px 0 6px;max-width:22ch;line-height:1.05}
+#sub{color:#cfe3dc}
+#graf{width:100%;height:210px;display:block;margin-top:14px}
+#figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #3b766b;margin:0}
+#figs div{padding:14px 14px 16px 0}#figs dt{font-size:14px;color:#cfe3dc}#figs dd{margin:2px 0 0;font:700 clamp(18px,2.3vw,27px) "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+#figs .d dd{color:#ffa294}
+nav{background:var(--soft);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+nav .w{display:flex;gap:4px;overflow-x:auto}nav a{flex:none;padding:14px 12px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}nav a[aria-current=page]{border-color:var(--coral)}
+@media(max-width:640px){#figs{grid-template-columns:1fr 1fr}nav a{padding-inline:9px;font-size:15px}}
+</style>
+<header><div class="w">
+<div class="row top"><b>Revisão do buraco negro</b><div class="row"><select id="salvos" aria-label="Cálculos salvos"><option value="">Cálculos salvos</option></select><button id="novo">Novo</button><button id="salvar" class="p">Salvar</button></div></div>
+<h1 id="achado">Calculando</h1><p id="sub"></p>
+<svg id="graf" role="img" aria-label="Renda mensal devida e recebida desde 1995"></svg>
+<dl id="figs"></dl>
+</div></header>
+<nav aria-label="Etapas"><div class="w"><a href="#dados">Dados</a><a href="#rmi">Salários e RMI</a><a href="#evolucao">Reajustes</a><a href="#tabelas">Tabelas e regras</a></div></nav>
+<style>
+main{padding-block:28px 72px}section>.row:first-child{justify-content:space-between;margin-bottom:18px}
+fieldset{border:0;border-top:2px solid var(--ink);padding:14px 0 26px;margin:0}legend{font:700 19px "Inter Tight",Inter,sans-serif;padding:0 10px 0 0}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.g .l2{grid-column:span 2}@media(max-width:520px){.g .l2{grid-column:auto}}
+label{display:grid;gap:5px;font-size:14px;font-weight:500;align-content:start}label small{font-size:13px;font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px}header select{width:auto;background:transparent}
+textarea{min-height:130px;font-variant-numeric:tabular-nums}
+.aviso{background:var(--soft);border-radius:6px;padding:12px 14px;margin-bottom:14px;max-width:none}.aviso.e{color:var(--bad);font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}th{text-align:right;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px;vertical-align:bottom}td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child,.t{text-align:left!important}td input{min-width:120px;text-align:right;min-height:40px;padding:4px 8px}tr.x td{font-weight:600;background:var(--soft)}
+.lim{color:var(--bad)}
+.res{display:grid;gap:0;margin:0 0 26px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.res div{border-top:2px solid var(--ink);padding:10px 14px 14px 0}.res dt{font-size:14px;color:var(--mute)}.res dd{margin:0;font:700 22px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px}
+ul{padding-left:20px;margin:10px 0;max-width:72ch}li{margin-bottom:8px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#10231f;color:#fff;padding:12px 16px;border-radius:8px;justify-content:space-between;z-index:9;border:1px solid #7fb0a3}#toast button{color:var(--lime);border-color:var(--lime)}
+</style>
+<main class="w">
+<section id="s-dados">
+<div class="row"><h2>Dados do processo e do benefício</h2><button id="excluir" hidden>Excluir cálculo salvo</button></div>
+<p class="aviso" id="exemplo">Este é um exemplo com valores fictícios. Altere os campos ou use Novo para começar em branco.</p>
+<div id="erroDados"></div>
+<form id="f" onsubmit="return false">
+<fieldset><legend>Processo</legend><div class="g">
+<label>Número do processo<input id="processo" autocomplete="off"></label><label class="l2">Parte autora<input id="autor" autocomplete="off"></label><label>Elaborado por<input id="elaborador" autocomplete="off"></label>
+</div></fieldset>
+<fieldset><legend>Benefício</legend><div class="g">
+<label>Espécie<select id="especie"><option value="21">21 Pensão</option><option value="31">31 Auxílio-doença</option><option value="32">32 Invalidez</option><option value="41">41 Idade (velhice)</option><option value="42">42 Tempo de contribuição</option><option value="46">46 Especial</option><option value="91">91 Auxílio-doença acidentário</option><option value="92">92 Invalidez acidentária</option></select></label>
+<label>DIB<input id="dib" type="date" min="1988-10-01" max="1994-02-28"><small>Buraco negro: 05/10/1988 a 04/04/1991</small></label>
+<label><span>RMI concedida (<span id="moedaDib"></span>)</span><input id="rmi" inputmode="decimal"><small>Na moeda da época</small></label>
+<label>Coeficiente (%)<input id="coef" inputmode="decimal"></label>
+<label>Cota ou desdobramento (%)<input id="cota" inputmode="decimal"><small>100 quando não há rateio</small></label></div></fieldset>
+<fieldset><legend>Regras do cálculo</legend><div class="g">
+<label>Limitar contribuições ao teto<select id="tetoSC"><option>SIM</option><option>NÃO</option></select></label>
+<label>Limitar benefício ao teto<select id="tetoSB"><option>SIM</option><option>NÃO</option></select></label>
+<label>Manter a base acima do teto<select id="manter"><option>SIM</option><option>NÃO</option></select><small>SIM preserva o excedente para os reajustes seguintes</small></label>
+<label>Dividir o SB por 24<select id="div24"><option>NÃO</option><option>SIM</option></select><small>NÃO divide pelo número de contribuições</small></label>
+<label class="l2">Forma de cálculo<select id="modo"><option value="corrigido">Corrigida (recomendada)</option><option value="planilha">Idêntica à planilha, inclusive nas falhas</option></select><small>As diferenças estão em Tabelas e regras</small></label></div></fieldset>
+</form></section>
+
+<section id="s-rmi" hidden><div class="row"><h2>Salários de contribuição e nova RMI</h2><div class="row"><button id="limpaSC">Limpar salários</button><button id="memoria" class="p">Baixar memória em PDF</button></div></div>
+<div id="avisoRmi"></div><dl class="res" id="resRmi"></dl>
+<details style="margin-bottom:20px"><summary style="cursor:pointer;font-weight:600;padding:10px 0">Colar salários de uma lista ou do Excel</summary><p style="margin-bottom:8px">Uma linha por mês, em qualquer ordem. O mês pode vir como 12/1990, 12/90, dez/1990, dez/90 ou dezembro de 1990.</p><label>Lista de salários<textarea id="colarSC" placeholder="dez/1990  2.000,00"></textarea></label><button id="aplicaSC" class="p" style="margin-top:10px">Lançar salários</button></details>
+<div class="scroll"><table id="tSC"><thead><tr><th>Mês</th><th>Moeda</th><th>Salário de contribuição</th><th>Teto</th><th>Considerado</th><th>Fator</th><th>Corrigido</th></tr></thead><tbody></tbody></table></div></section>
+
+<section id="s-evolucao" hidden><div class="row"><h2>Reajustes da renda devida e da recebida</h2><button data-csv="evo">Baixar CSV</button></div><div class="scroll"><table id="tEvo"></table></div></section>
+
+<section id="s-tabelas" hidden><div class="row"><h2>Tabelas e regras</h2></div><div class="duas">
+<div><h3>Reajustes anuais</h3><p style="margin:8px 0">Em janeiro, lance aqui a nova portaria. A tabela de reajustes passa a incluir o ano informado.</p><div class="scroll"><table id="tAno"></table></div>
+<form id="fAno" class="g" style="margin-top:14px" onsubmit="return false"><label>Ano<input id="anoN" inputmode="numeric" placeholder="2027"></label><label>Reajuste (%)<input id="anoF" inputmode="decimal"></label><label>Salário mínimo (R$)<input id="anoM" inputmode="decimal"></label><label>Teto (R$)<input id="anoT" inputmode="decimal"></label><button class="p" id="addAno">Incluir reajuste</button></form></div>
+<div><h3>Onde o sistema difere da planilha</h3><ul>
+<li>Contribuições de 11/1985 a 03/1986 e de 01/1989 eram divididas por mil, porque o índice do mês anterior está na moeda antiga. A planilha só acertava com ajuste manual na coluna Div.</li>
+<li>O reajuste de 01/2025 na renda devida estava com o índice de 2022 (10,16%). Aqui é 4,77%, e o de 2026 é 3,90%.</li>
+<li>A opção de não limitar as contribuições ao teto só funcionava na primeira linha.</li></ul>
+<p>Para reproduzir a planilha, escolha a forma idêntica em Dados. Nela os reajustes vão até 01/2025.</p></div>
+<div><h3>Limites</h3><ul>
+<li>O sistema não apura atrasados, correção monetária de parcelas nem juros.</li>
+<li>Pensão derivada e mudança de coeficiente no tempo não tinham efeito na planilha e não foram incluídas.</li>
+<li>O sistema apoia a conferência. O critério jurídico é de quem assina o cálculo.</li></ul></div>
+</div></section>
+</main>
+<div id="toast" class="row" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+<script src="local.js"></script><script src="dados.js"></script><script src="motor.js"></script><script src="pdf.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(x,d=2)=>Number(x).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=s=>{s=String(s??'').replace(/[^\d.,-]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)||0};
+const mm=c=>c.slice(5,7)+'/'+c.slice(0,4),dd=d=>d?d.split('-').reverse().join('/'):'';
+const moeda=c=>c<'1985-11'?'Cr$':c<'1989-01'?'Cz$':c<'1990-03'?'NCz$':c<'1993-08'?'Cr$':c<'1994-03'?'CR$':'R$';
+const campos=['processo','autor','elaborador','especie','dib','tetoSC','tetoSB','manter','div24','modo'],numeros=['rmi','coef','cota'];
+const vazio=()=>({processo:'',autor:'',elaborador:'',especie:'42',dib:'',rmi:0,coef:100,cota:100,tetoSC:'SIM',tetoSB:'SIM',manter:'SIM',div24:'NÃO',modo:'corrigido',sc:{}});
+const exemplo=()=>{const e=vazio();Object.assign(e,{exemplo:true,processo:'Exemplo',autor:'Parte fictícia',dib:'1990-07-10',rmi:24000,coef:95});
+  for(let k=1;k<=36;k++){const c=Motor.add('1990-07',-k);e.sc[c]=Motor.trunc(Motor.vig(DADOS.teto,c)*.6,2)}return e};
+let e,id=null,anuais=[],R=null,db=null,dl=null,lista={},antes=null,scDib='';
+
+function toast(t,undo){const x=$('toast');x.hidden=false;x.firstElementChild.textContent=t;const b=x.lastElementChild;b.hidden=!undo;b.onclick=()=>{x.hidden=true;undo()};clearTimeout(toast.t);toast.t=setTimeout(()=>x.hidden=true,undo?9000:4500)}
+function preenche(){for(const k of campos)$(k).value=e[k]??'';for(const k of numeros)$(k).value=e[k]?nf(e[k],k==='rmi'?2:e[k]%1?2:0):'';scDib='';calcula()}
+function problema(){
+  if(!e.dib)return'Informe a DIB para calcular.';
+  if(e.dib<'1988-10-01'||e.dib>'1994-02-28')return'A DIB precisa estar entre 10/1988 e 02/1994.';
+  if(!Object.values(e.sc).some(v=>v>0))return'Lance os salários de contribuição na aba Salários e RMI.';
+  if(!(e.coef>0))return'Informe o coeficiente do benefício.';
+  if(!(e.rmi>0))return'Informe a RMI concedida.';
+  return''}
+function calcula(){
+  tabSC();$('moedaDib').textContent=e.dib?moeda(e.dib.slice(0,7)):'moeda da época';$('exemplo').hidden=!e.exemplo;$('excluir').hidden=!id;
+  const p=problema();R=null;
+  if(!p)R=Motor.calcular({...e,coef:e.coef/100},DADOS,anuais);
+  $('erroDados').innerHTML=(p?`<p class="aviso e">${p}</p>`:'')+(e.dib&&(e.dib<'1988-10-05'||e.dib>'1991-04-04')&&!p?'<p class="aviso e">Esta DIB está fora do buraco negro (05/10/1988 a 04/04/1991). Confira se a revisão se aplica.</p>':'');
+  topo(p);tabRmi();tabEvo();tabTab();$('memoria').hidden=!dl||!R;document.querySelector('[data-csv]').hidden=!dl||!R;rascunho();
+}
+const ultimo=L=>L[L.length-1];
+function topo(p){
+  if(!R){$('achado').textContent='Novo cálculo';$('sub').textContent=p;$('figs').innerHTML='';$('graf').style.display='none';return}
+  $('graf').style.display='';const m=moeda(e.dib.slice(0,7)),v=R.R.valor,sobe=v>e.rmi,a=ultimo(R.dev),b=ultimo(R.rec),q=e.cota/100;
+  $('achado').textContent=v===e.rmi?'A RMI não muda com a revisão':`A RMI ${sobe?'sobe':'cai'} ${nf(Math.abs(v/e.rmi-1)*100,1)}% com a revisão`;
+  $('sub').textContent=`${e.autor||'Sem parte informada'}, DIB ${dd(e.dib)}, espécie ${e.especie}`;
+  const F=[['RMI concedida',m+' '+nf(e.rmi)],['RMI revisada',m+' '+nf(v)],[`Renda devida desde ${mm(a.c)}`,'R$ '+nf(a.renda*q)],[`Diferença mensal desde ${mm(a.c)}`,'R$ '+nf((a.renda-b.renda)*q),1]];
+  $('figs').innerHTML=F.map(x=>`<div${x[2]?' class="d"':''}><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');grafico()}
+function grafico(){
+  if(!R)return;const s=$('graf'),W=s.clientWidth,H=210;if(!W)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const t=c=>+c.slice(0,4)+(+c.slice(5,7)-1)/12,x0=1995,x1=+R.T.fim.slice(0,4)+1,pg=L=>L.filter(x=>x.c>='1994-03'),A=pg(R.dev),B=pg(R.rec),mx=Math.max(...A.map(x=>x.renda),...B.map(x=>x.renda))*1.08,r=W<600?0:150;
+  const X=v=>(Math.max(v,x0)-x0)/(x1-x0)*(W-r),Y=v=>H-26-v/mx*(H-46),path=L=>{let d=`M0 ${Y(L[0].renda)}`;for(const p of L)d+=`H${X(t(p.c)).toFixed(1)}V${Y(p.renda).toFixed(1)}`;return d+`H${W-r}`};
+  const pa=path(A),pb=path(B),ya=Y(ultimo(A).renda),yb=Y(ultimo(B).renda),up=ya<=yb,l1=Math.max(16,Math.min(ya,yb)-(Math.abs(ya-yb)<22?8:-5)),l2=Math.max(ya,yb)+(Math.abs(ya-yb)<22?16:5);
+  const anos=[];for(let a=1995;a<=x1;a+=W<600?10:5)anos.push(a);
+  const tx=(y,c,n)=>r?`<text x="${W-r+10}" y="${y}" fill="${c}" font-size="14" font-weight="600">${n}</text>`:`<text x="0" y="${n==='Renda devida'?16:36}" fill="${c}" font-size="14" font-weight="600">${n}</text>`;
+  s.innerHTML=`<path d="${pa}V${H-26}H0Z" fill="#e6f5c8" opacity=".14"/><path d="${pb}" fill="none" stroke="#ffa294" stroke-width="2.5"/><path d="${pa}" fill="none" stroke="#e6f5c8" stroke-width="3"/><path d="M0 ${H-26}H${W-r}" stroke="#7fb0a3"/>`+anos.map((a,i)=>`<text x="${X(a)}" y="${H-7}" fill="#cfe3dc" font-size="13" text-anchor="${i?'middle':'start'}">${a}</text>`).join('')+tx(up?l1:l2,'#e6f5c8','Renda devida')+tx(up?l2:l1,'#ffa294','Renda recebida')}
+new ResizeObserver(grafico).observe($('graf'));
+
+function tabSC(){
+  const b=$('tSC').tBodies[0],d=e.dib.slice(0,7);if(d===scDib)return;scDib=d;
+  if(!d||d<'1988-10'||d>'1994-02'){b.innerHTML='';return}
+  b.innerHTML=Array.from({length:48},(_,k)=>Motor.add(d,-48+k)).map(c=>`<tr data-c="${c}"><td>${mm(c)}</td><td>${moeda(c)}</td><td><input id="sc-${c}" inputmode="decimal" aria-label="Salário de ${mm(c)}" value="${e.sc[c]?nf(e.sc[c]):''}"></td><td></td><td></td><td></td><td></td></tr>`).join('')}
+$('tSC').addEventListener('input',v=>{const c=v.target.closest('tr').dataset.c,n=num(v.target.value);if(n)e.sc[c]=n;else delete e.sc[c];e.exemplo=false;calcula()});
+const res=a=>a.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+function tabRmi(){
+  const r=R?.R;$('resRmi').innerHTML='';$('avisoRmi').innerHTML='';
+  for(const tr of $('tSC').tBodies[0].rows){const l=r?.linhas.find(x=>x.c===tr.dataset.c),t=tr.cells;t[3].textContent=l?nf(l.teto):'';t[4].textContent=l&&l.sc?nf(l.cons):'';t[4].className=l?.limitado?'lim':'';t[5].textContent=l?nf(l.fator,l.c>='1989-02'?4:8):'';t[6].textContent=l&&l.sc?nf(l.cor):''}
+  if(!r)return;
+  const av=[];if(r.n>36)av.push(`Há ${r.n} contribuições lançadas. O período básico usa no máximo 36.`);if(r.n<36)av.push(`Há ${r.n} contribuições lançadas. A média divide por ${r.div}.`);
+  if(r.linhas.some(l=>l.ajuste&&l.sc))av.push(`Informe ${r.linhas.filter(l=>l.ajuste&&l.sc).map(l=>mm(l.c)+' em '+(l.c==='1989-01'?'cruzados novos':'cruzados')).join(', ')}.`);
+  if(r.excede)av.push(`O salário de benefício passa do teto em ${nf((r.sb/r.tetoSB-1)*100,2)}%.`);
+  if(r.noMinimo)av.push('A RMI ficou no salário mínimo.');
+  $('avisoRmi').innerHTML=av.length?`<p class="aviso">${av.join(' ')}</p>`:'';
+  $('resRmi').innerHTML=res([['Soma corrigida',nf(r.soma)],['Divisor',r.div],['Salário de benefício',nf(r.sb)],['Teto na DIB',nf(r.tetoSB)],['Coeficiente',nf(e.coef,e.coef%1?2:0)+'%'],['Nova RMI',moeda(e.dib.slice(0,7))+' '+nf(r.valor)]])}
+function linhasEvo(){const q=e.cota/100;return R.dev.map((x,i)=>{let y=R.rec[0];for(const z of R.rec)if(z.c<=x.c)y=z;return[mm(x.c),x.ev,x.f?String(x.f).replace('.',','):'',moeda(x.c),nf(x.min),nf(x.teto),nf(x.renda*q),nf(y.renda*q),nf((x.renda-y.renda)*q)]})}
+const cabEvo=['Mês','Evento','Índice','Moeda','Salário mínimo','Teto','Devida','Recebida','Diferença'];
+const tabela=(h,L,tx=[])=>`<thead><tr>${h.map((x,i)=>`<th${tx.includes(i)?' class="t"':''}>${x}</th>`).join('')}</tr></thead><tbody>${L.map(l=>`<tr${l.x?' class="x"':''}>${l.map((x,i)=>`<td${tx.includes(i)?' class="t"':''}>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+function tabEvo(){$('tEvo').innerHTML=R?tabela(cabEvo,linhasEvo(),[1]):`<tbody><tr><td>${problema()}</td></tr></tbody>`}
+function tabTab(){const p={};for(const r of [...DADOS.novos.map(r=>[...r,1]),...anuais])p[r[0]]=r;
+  $('tAno').innerHTML='<thead><tr><th>Vigência</th><th>Reajuste</th><th>Mínimo</th><th>Teto</th><th></th></tr></thead><tbody>'+Object.keys(p).sort().map(k=>{const r=p[k];return`<tr><td>${esc(mm(r[0]))}</td><td>${nf((r[1]-1)*100)}%</td><td>${nf(r[2])}</td><td>${nf(r[3])}</td><td>${r[4]?'':`<button data-del="${esc(k)}">Remover</button>`}</td></tr>`}).join('')+'</tbody>';}
+
+for(const k of campos)$(k).addEventListener('input',()=>{e[k]=$(k).value;e.exemplo=false;calcula()});
+for(const k of numeros)$(k).addEventListener('input',()=>{e[k]=num($(k).value);e.exemplo=false;calcula()});
+const MESES={jan:1,fev:2,feb:2,mar:3,abr:4,apr:4,mai:5,may:5,jun:6,jul:7,ago:8,aug:8,set:9,sep:9,out:10,oct:10,nov:11,dez:12,dec:12};
+/* aceita 12/1990, 12/90, 31/12/1990, 1990-12, dez/90, dez.-90, dezembro de 1990; ano com dois dígitos é 19xx */
+function leLinha(l){
+  l=l.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f"']/g,'');let m,a,k,v;
+  if(m=l.match(/^(?:\d{1,3}\s+)?(?:\d{1,2}[\/.-])?([a-z]{3,9})\.?(?:\s+de\s+|[\s\/.-]*)(\d{4}|\d{2})(?!\d)(.*)$/)){k=MESES[m[1].slice(0,3)];a=m[2];v=m[3]}
+  else if(m=l.match(/^(\d{4})[\/.-](\d{1,2})(?:[\/.-]\d{1,2})?(?!\d)(.*)$/)){a=m[1];k=+m[2];v=m[3]}
+  else if(m=l.match(/^(?:\d{1,3}\s+)?(?:\d{1,2}[\/.-])?(\d{1,2})[\/.-](\d{4}|\d{2})(?!\d)(.*)$/)){k=+m[1];a=m[2];v=m[3]}
+  else return null;
+  const n=v.match(/\d[\d.,]*/);if(!(k>=1&&k<=12)||!n)return null;
+  return[(a.length===2?'19'+a:a)+'-'+String(k).padStart(2,'0'),num(n[0])]}
+$('aplicaSC').onclick=()=>{const T=$('colarSC').value.split(/\n/).filter(l=>l.trim()),P=T.map(leLinha),L=P.filter(Boolean),ruins=T.filter((l,i)=>!P[i]&&/\d/.test(l));
+  if(!L.length)return toast('Nenhuma linha reconhecida. Use dez/1990 ou 12/1990 e o valor.');
+  const g={...e.sc},d=e.dib.slice(0,7),M=new Set(L.map(x=>x[0])),fora=d?[...M].filter(c=>c<Motor.add(d,-48)||c>=d).length:0,av=[];
+  for(const [c,v] of L)if(v>0)e.sc[c]=v;else delete e.sc[c];e.exemplo=false;scDib='';calcula();
+  if(M.size<L.length)av.push('Há meses repetidos, e valeu o último valor.');if(fora)av.push(`${fora} fora dos 48 meses anteriores à DIB não entram na conta.`);
+  if(ruins.length)av.push(`${ruins.length} não reconhecidas, a primeira é "${ruins[0].trim().slice(0,40)}".`);
+  toast(`Meses lançados: ${M.size}. ${av.join(' ')}`,()=>{e.sc=g;scDib='';calcula()})};
+$('limpaSC').onclick=()=>{const g=e.sc;e.sc={};scDib='';calcula();toast('Salários apagados.',()=>{e.sc=g;scDib='';calcula()})};
+async function gravaAnuais(){if(db)try{await db.doc('tabelas/anuais').set({json:JSON.stringify(anuais)})}catch{toast('Não foi possível guardar o reajuste.')}}
+$('addAno').onclick=()=>{const a=$('anoN').value.trim(),f=num($('anoF').value),m=num($('anoM').value),t=num($('anoT').value);if(!/^20\d\d$/.test(a)||a<'2025'||!f||!m||!t)return toast('Preencha ano, reajuste, mínimo e teto.');
+  const T=Motor.tabelas(DADOS,anuais),u=+T.fim.slice(0,4);if(+a>u+1)return toast(`Inclua antes o reajuste de ${u+1}.`);
+  anuais=[...anuais.filter(r=>r[0]!==a+'-01'),[a+'-01',+(1+f/100).toFixed(6),m,t]];$('fAno').reset();gravaAnuais();calcula();toast(`Reajuste de ${a} incluído.`)};
+$('tAno').onclick=v=>{const k=v.target.dataset.del;if(k){anuais=anuais.filter(r=>r[0]!==k);gravaAnuais();calcula()}};
+
+function rotulo(x){return[x.processo,x.autor].filter(Boolean).join(', ')||'Sem identificação'}
+function listar(){$('salvos').replaceChildren(new Option(Object.keys(lista).length?'Cálculos salvos':'Nenhum cálculo salvo',''),...Object.entries(lista).sort((a,b)=>rotulo(a[1]).localeCompare(rotulo(b[1]))).map(([k,x])=>new Option(rotulo(x),k)));$('salvos').value=id&&lista[id]?id:''}
+const troca=(n,i,msg)=>{const g=[e,id];e=n;id=i;preenche();listar();toast(msg,()=>{[e,id]=g;preenche();listar()})};
+$('salvos').onchange=()=>{const k=$('salvos').value;if(k&&lista[k])troca({...vazio(),...JSON.parse(JSON.stringify(lista[k]))},k,'Cálculo aberto.')};
+$('novo').onclick=()=>{troca(vazio(),null,'Novo cálculo em branco.');location.hash='dados'};
+$('salvar').onclick=async()=>{if(!db)return toast('O salvamento não está disponível nesta visualização.');const k=id||'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),x=JSON.parse(JSON.stringify(e));$('salvar').disabled=true;
+  try{await db.doc('calculos/'+k).set({json:JSON.stringify(x),salvo:Date.now()});id=k;lista[k]=x;listar();$('excluir').hidden=false;toast('Cálculo salvo.')}catch{toast('Não foi possível salvar. Tente de novo.')}$('salvar').disabled=false};
+let conf=0;$('excluir').onclick=async()=>{const b=$('excluir');if(Date.now()-conf>4000){conf=Date.now();b.textContent='Confirmar exclusão';setTimeout(()=>b.textContent='Excluir cálculo salvo',4000);return}conf=0;try{await db.doc('calculos/'+id).delete();delete lista[id];id=null;listar();calcula();toast('Cálculo excluído. Os dados continuam na tela.')}catch{toast('Não foi possível excluir.')}};
+
+const nome=s=>(s+' '+(e.processo||'calculo')).replace(/[^\p{L}\d ._-]/gu,'').trim();
+async function baixa(filename,data){try{await dl.save({filename,data})}catch(x){if(x?.code!=='declined')toast('Não foi possível baixar o arquivo.')}}
+document.querySelector('[data-csv]').onclick=()=>{const L=[cabEvo,...linhasEvo()];baixa(nome('Reajustes')+'.csv','\ufeff'+L.map(l=>l.map(x=>{x=String(x);if(/^-?\d{1,3}(\.\d{3})+,/.test(x))x=x.replace(/\./g,'');return`"${x.replace(/"/g,'""')}"`}).join(';')).join('\r\n'))};
+$('memoria').onclick=()=>{const r=R.R,o=i=>$(i).selectedOptions[0].textContent,m=moeda(e.dib.slice(0,7))+' ',P=new Pdf('Memória de cálculo');
+  P.h1('Memória de cálculo: revisão do buraco negro');
+  P.h2('Dados e critérios');P.pares([['Processo',e.processo],['Parte autora',e.autor],['Espécie',o('especie')],['DIB',dd(e.dib)],['Coeficiente',nf(e.coef)+'%'],['Cota ou desdobramento',nf(e.cota)+'%'],['Teto nas contribuições',e.tetoSC],['Teto no benefício',e.tetoSB],['Manter a base acima do teto',e.manter],['Forma de cálculo',e.modo==='planilha'?'Idêntica à planilha':'Corrigida']]);
+  P.h2('Renda mensal inicial');P.pares([['Soma dos salários corrigidos',m+nf(r.soma)],['Divisor',String(r.div)],['Salário de benefício',m+nf(r.sb)],['Teto na DIB',m+nf(r.tetoSB)],['Salário de benefício considerado',m+nf(r.sbt)],['RMI concedida',m+nf(e.rmi)],['RMI revisada',m+nf(r.valor)]]);
+  P.h2('Salários de contribuição');P.tabela(['Mês','Moeda','Salário','Teto','Considerado','Fator','Corrigido'],r.linhas.filter(l=>l.sc).map(l=>[mm(l.c),moeda(l.c),nf(l.sc),nf(l.teto),nf(l.cons),nf(l.fator,l.c>='1989-02'?4:8),nf(l.cor)]),[7,6,12,12,12,12,12],[0,1]);
+  P.h2('Reajustes da renda');P.tabela(cabEvo,linhasEvo(),[7,16,9,6,11,12,12,12,12],[0,1]);
+  P.y-=12;P.texto((e.elaborador?'Elaborado por '+e.elaborador+' em ':'Emitido em ')+new Date().toLocaleDateString('pt-BR')+'.');
+  baixa(nome('Memoria de calculo')+'.pdf',P.bytes())};
+
+const abas=['dados','rmi','evolucao','tabelas'];
+function aba(){const h=abas.includes(location.hash.slice(1))?location.hash.slice(1):'dados';for(const a of abas)$('s-'+a).hidden=a!==h;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',()=>{aba();const n=document.querySelector('main').offsetTop-52;if(scrollY>n)scrollTo(0,n)});
+function rascunho(){try{localStorage.setItem('rbn-rascunho',JSON.stringify({e,id}))}catch{}}
+function inicia(d){let g=d?.e?d:null;if(!g)try{g=JSON.parse(localStorage.getItem('rbn-rascunho'))}catch{}
+  e=g?.e?{...vazio(),...g.e}:exemplo();id=g?.id||null;preenche();aba()}
+e=exemplo();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({e,id}));
+if(hot?.ready)hot.ready(inicia);else inicia(hot?.data);
+window.claude?.use?.('downloads').then(x=>{dl=x;calcula()}).catch(()=>{});
+window.claude?.use?.('db').then(async x=>{db=x;if(!x)return;
+  x.collection('calculos').onSnapshot(s=>{const n={};s.docs.forEach(d=>{try{n[d.id]=JSON.parse(d.data().json)}catch{}});lista=n;listar()},()=>toast('Não foi possível ler os cálculos salvos.'));
+  x.doc('tabelas/anuais').onSnapshot(s=>{if(s.exists)try{anuais=JSON.parse(s.data().json);calcula()}catch{}},()=>{});
+}).catch(()=>{});
+}
+</script></body></html>
